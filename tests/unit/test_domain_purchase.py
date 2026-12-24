@@ -1,6 +1,10 @@
 import pytest
 
-from src.domain.exceptions import ProductNotFoundError, UnitMismatchError, InvalidQuantityError
+from src.domain.exceptions import (
+    InvalidQuantityError,
+    ProductNotFoundError,
+    UnitMismatchError,
+)
 from src.services.purchase import Purchase
 
 
@@ -34,4 +38,4 @@ def test_purchase_add_product_raises_unit_error() -> None:
 def test_purchase_add_product_raises_price_error() -> None:
     purchase = Purchase()
     with pytest.raises(InvalidQuantityError):
-        purchase.add_item("Картофель", 'много', "кг") # type: ignore
+        purchase.add_item("Картофель", "много", "кг")  # type: ignore

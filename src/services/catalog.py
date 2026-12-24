@@ -8,40 +8,14 @@ def default_products() -> dict[str, Product]:
     """Создаёт словарь стартовых товаров каталога по умолчанию."""
     items = [
         Product(
-            good_id=1,
-            name="Картофель",
-            unit="кг",
-            quantity=Decimal("0"),
-            price=Decimal("70.00"),
+            name="Картофель", unit="кг", quantity=Decimal("0"), price=Decimal("70.00")
         ),
+        Product(name="Молоко", unit="л", quantity=Decimal("0"), price=Decimal("90.00")),
+        Product(name="Сахар", unit="кг", quantity=Decimal("0"), price=Decimal("90.00")),
         Product(
-            good_id=2,
-            name="Молоко",
-            unit="л",
-            quantity=Decimal("0"),
-            price=Decimal("90.00"),
+            name="Морковь", unit="кг", quantity=Decimal("0"), price=Decimal("60.00")
         ),
-        Product(
-            good_id=3,
-            name="Сахар",
-            unit="кг",
-            quantity=Decimal("0"),
-            price=Decimal("90.00"),
-        ),
-        Product(
-            good_id=4,
-            name="Морковь",
-            unit="кг",
-            quantity=Decimal("0"),
-            price=Decimal("60.00"),
-        ),
-        Product(
-            good_id=5,
-            name="Рис",
-            unit="кг",
-            quantity=Decimal("0"),
-            price=Decimal("110.00"),
-        ),
+        Product(name="Рис", unit="кг", quantity=Decimal("0"), price=Decimal("110.00")),
     ]
     products = {
         "Картофель": items[0],

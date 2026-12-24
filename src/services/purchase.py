@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from src.domain.exceptions import UnitMismatchError, InvalidQuantityError
+from src.domain.exceptions import InvalidQuantityError, UnitMismatchError
 from src.services.catalog import Catalog
 
 
@@ -66,7 +66,6 @@ class Purchase:
             total += entry["price"]
         self.__cart["total"] = total
 
-
     @staticmethod
     def parse_quantity(quantity: Any) -> Decimal:
         """Проверяет количество и переводит его в положительный Decimal."""
@@ -78,5 +77,7 @@ class Purchase:
             raise InvalidQuantityError(f"Некорректное количество: {quantity}") from exc
 
         if parsed_quantity <= Decimal("0"):
-            raise InvalidQuantityError(f"Количество должно быть больше нуля: {quantity}")
+            raise InvalidQuantityError(
+                f"Количество должно быть больше нуля: {quantity}"
+            )
         return parsed_quantity

@@ -1,25 +1,40 @@
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
+
+from src.domain.exceptions import InvalidPriceError, InvalidQuantityError
 
 
 class Product:
     """Модель товара из каталога."""
 
+    __next_id: int = 1
+
     def __init__(
         self,
-        good_id: int,
         name: str,
         unit: str,
         quantity: Decimal | int | float = Decimal("0"),
         price: Decimal | int | float = Decimal("0.00"),
     ) -> None:
-        """Инициализирует экземпляр товара с базовыми атрибутами."""
-        self.__good_id = good_id
+        """Инициализирует экземпляр товара с автогенерируемым good_id."""
+        parsed_quantity = Decimal(str(quantity))
+        if parsed_quantity < 0:
+            raise InvalidQuantityError("Количество товара не может быть отрицательным.")
+
+        parsed_price = Decimal(str(price))
+        if parsed_price < 0:
+            raise InvalidPriceError("Цена товара не может быть отрицательной.")
+
+        self.__good_id = Product.__next_id
+        Product.__next_id += 1
         self.__name = name
         self.__unit = unit
-        self.__quantity = Decimal(str(quantity))
-        self.__price = Decimal(str(price)).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP
-        )
+        self.__quantity = parsed_quantity
+        self.__price = parsed_price
+
+    @classmethod
+    def reset_id_counter(cls) -> None:
+        """Сбрасывает счётчик генерации good_id в исходное значение 1."""
+        cls.__next_id = 1
 
     @property
     def good_id(self) -> int:
