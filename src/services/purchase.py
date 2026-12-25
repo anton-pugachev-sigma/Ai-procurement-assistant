@@ -1,7 +1,11 @@
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from src.domain.exceptions import InvalidQuantityError, UnitMismatchError
+from src.domain.exceptions import (
+    InvalidQuantityError,
+    ItemNotInPurchaseListError,
+    UnitMismatchError,
+)
 from src.services.catalog import Catalog
 
 
@@ -65,6 +69,46 @@ class Purchase:
         for entry in self.__cart["items"]:
             total += entry["price"]
         self.__cart["total"] = total
+
+    def update_item(
+        self,
+        name: str,
+        quantity: Decimal | int | float,
+        unit: str | None = None,
+    ) -> None:
+        """Обновляет количество существующей позиции в корзине."""
+        parsed_quantity = self.parse_quantity(quantity)
+        cart = self.show_items()
+
+        for entry in cart["items"]:
+            product = entry["product"]
+            if product.name.lower() == name.strip().lower():
+                if unit is not None and unit.strip().lower() != product.unit.lower():
+                    raise UnitMismatchError(
+                        f"Товар '{product.name}' измеряется в '{product.unit}', получено '{unit}'."
+                    )
+                entry["quantity"] = parsed_quantity
+                entry["price"] = product.price * entry["quantity"]
+                self.recalculate_total()
+                return None
+
+        raise ItemNotInPurchaseListError(
+            f"Товар '{name}' отсутствует в списке закупок."
+        )
+
+    def delete_item(self, name: str) -> None:
+        """Удаляет позицию из корзины и пересчитывает общую стоимость."""
+        cart = self.show_items()
+
+        for entry in cart["items"]:
+            if entry["product"].name.lower() == name.strip().lower():
+                cart["items"].remove(entry)
+                self.recalculate_total()
+                return None
+
+        raise ItemNotInPurchaseListError(
+            f"Товар '{name}' отсутствует в списке закупок."
+        )
 
     @staticmethod
     def parse_quantity(quantity: Any) -> Decimal:
