@@ -2,6 +2,7 @@ import pytest
 
 from src.domain.product import Product
 from src.services.catalog import Catalog
+from src.services.purchase import Purchase
 
 
 @pytest.fixture
@@ -21,3 +22,11 @@ def catalog() -> Catalog:
     }
     catalog = Catalog(products)
     return catalog
+
+
+@pytest.fixture
+def test_purchase() -> Purchase:
+    purchase = Purchase()
+    purchase.add_item("Картофель", 5, "кг")
+    purchase.add_item("Молоко", 3, "л")
+    return purchase
