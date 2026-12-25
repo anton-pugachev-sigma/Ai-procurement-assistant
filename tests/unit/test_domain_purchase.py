@@ -2,6 +2,7 @@ import pytest
 
 from src.domain.exceptions import (
     InvalidQuantityError,
+    ItemNotInPurchaseListError,
     ProductNotFoundError,
     UnitMismatchError,
 )
@@ -39,3 +40,31 @@ def test_purchase_add_product_raises_price_error() -> None:
     purchase = Purchase()
     with pytest.raises(InvalidQuantityError):
         purchase.add_item("Картофель", "много", "кг")  # type: ignore
+
+
+def test_purchase_update_product_success(test_purchase) -> None:
+    purchase = test_purchase
+    purchase.update_item("Картофель", 10, "кг")
+    result = purchase.show_items()
+    assert result["items"][0]["quantity"] == 10
+
+
+def test_purchase_update_product_raises_item_error(test_purchase) -> None:
+    purchase = test_purchase
+    with pytest.raises(ItemNotInPurchaseListError):
+        purchase.update_item("Мяч", 10, "кг")
+
+
+def test_purchase_delete_product_success(test_purchase) -> None:
+    purchase = test_purchase
+    purchase.delete_item("Картофель")
+    result = purchase.show_items()
+    for item in result["items"]:
+        assert item["product"].name != "Картофель"
+    assert len(result["items"]) == 1
+
+
+def test_purchase_delete_raises_item_error() -> None:
+    purchase = Purchase()
+    with pytest.raises(ItemNotInPurchaseListError):
+        purchase.delete_item("Картофель")
