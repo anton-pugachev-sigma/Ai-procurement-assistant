@@ -1,5 +1,8 @@
+from types import SimpleNamespace
+
 import pytest
 
+from src.agent.deps import AgentDeps
 from src.domain.product import Product
 from src.services.catalog import Catalog
 from src.services.purchase import Purchase
@@ -30,3 +33,11 @@ def test_purchase() -> Purchase:
     purchase.add_item("Картофель", 5, "кг")
     purchase.add_item("Молоко", 3, "л")
     return purchase
+
+
+@pytest.fixture
+def test_fake_ctx(test_purchase):
+    purchase = test_purchase
+    deps = AgentDeps(purchase=purchase)
+    fake_ctx = SimpleNamespace(deps=deps)  # type: ignore
+    return fake_ctx
