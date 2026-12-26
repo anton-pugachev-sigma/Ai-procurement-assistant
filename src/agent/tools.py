@@ -3,7 +3,12 @@ from typing import Any
 from pydantic_ai import RunContext
 
 from src.agent.deps import AgentDeps
-from src.domain.exceptions import ProductNotFoundError, UnitMismatchError, InvalidQuantityError
+from src.domain.exceptions import (
+    InvalidQuantityError,
+    ItemNotInPurchaseListError,
+    ProductNotFoundError,
+    UnitMismatchError,
+)
 from src.domain.product import Product
 
 
@@ -69,3 +74,27 @@ def ai_add_item(
 
     return format_cart(cart)
 
+
+def ai_update_item(
+    ctx: RunContext[AgentDeps],
+    name: str,
+    quantity: float | int,
+    unit: str | None = None,
+) -> str | None:
+    """Изменяет количество существующей позиции в списке закупок."""
+    try:
+        ctx.deps.purchase.update_item(name=name, quantity=quantity, unit=unit)
+    except (ItemNotInPurchaseListError, UnitMismatchError, InvalidQuantityError) as err:
+        return str(err)
+
+    return None
+
+
+def ai_delete_item(ctx: RunContext[AgentDeps], name: str) -> str | None:
+    """Удаляет позицию из списка закупок."""
+    try:
+        ctx.deps.purchase.delete_item(name=name)
+    except ItemNotInPurchaseListError as err:
+        return str(err)
+
+    return None

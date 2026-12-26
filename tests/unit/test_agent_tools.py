@@ -2,11 +2,12 @@ import pytest
 
 from src.agent.tools import (
     ai_add_item,
+    ai_delete_item,
     ai_get_by_name,
     ai_show_items,
     ai_update_item,
-    ai_delete_item,
-    format_cart)
+    format_cart,
+)
 
 
 def test_format_cart_success(test_purchase) -> None:
