@@ -3,7 +3,7 @@ from typing import Any
 from pydantic_ai import RunContext
 
 from src.agent.deps import AgentDeps
-from src.domain.exceptions import ProductNotFoundError
+from src.domain.exceptions import ProductNotFoundError, UnitMismatchError, InvalidQuantityError
 from src.domain.product import Product
 
 
@@ -43,7 +43,29 @@ def ai_get_by_name(ctx: RunContext[AgentDeps], name: str) -> dict[str, Any] | st
     """Проверяет наличие товара в стартовом каталоге и возвращает его данные."""
     try:
         product = ctx.deps.catalog.get_by_name(name)
-    except ProductNotFoundError:
-        return "ProductNotFoundError"
+    except ProductNotFoundError as err:
+        return str(err)
 
     return format_product(product)
+
+
+def ai_show_items(ctx: RunContext[AgentDeps]) -> dict[str, Any]:
+    """Возвращает текущий список закупок и общую итоговую стоимость."""
+    cart = ctx.deps.purchase.show_items()
+    return format_cart(cart)
+
+
+def ai_add_item(
+    ctx: RunContext[AgentDeps],
+    name: str,
+    quantity: float | int,
+    unit: str | None = None,
+) -> dict[str, Any] | str:
+    """Добавляет товар из каталога в список закупок или увеличивает его количество."""
+    try:
+        cart = ctx.deps.purchase.add_item(name=name, quantity=quantity, unit=unit)
+    except (ProductNotFoundError, UnitMismatchError, InvalidQuantityError) as err:
+        return str(err)
+
+    return format_cart(cart)
+
