@@ -36,12 +36,6 @@ LLM_MODEL=google-gla:gemini-3.1-flash-lite
 
 > **Примечание:** при запуске с территории РФ для доступа к `https://googleapis.com` требуется активный VPN или настроенный `HTTPS_PROXY`. База данных не используется — сессии хранятся в оперативной памяти с изоляцией по `threadId`.
 
-## Запуск приложения
-#### 1. Запуск FastAPI-сервера (AG-UI Backend):
-```bash
-poetry run uvicorn src.api.main:app --host 0.0.0.0 --port 8000
-```
-Проверка работоспособности сервера: `GET http://localhost:8000/health` → `{"status": "ok"}`.
 
 ## Запуск приложения
 #### 1. Запуск FastAPI-сервера (AG-UI Backend):
@@ -51,111 +45,38 @@ poetry run uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 Проверка работоспособности сервера: `GET http://localhost:8000/health` → `{"status": "ok"}`.
 
 #### 2. Подключение стандартного чата CopilotKit (Frontend):
-В отдельном клиентском приложении Next.js из официального [Pydantic AI + CopilotKit Quickstart](https://copilotkit.ai):
 
-1. Создайте приложение рядом с папкой бэкенда и установите пакеты CopilotKit:
+1. Создайте фронтенд-проект **рядом** с папкой `Ai-procurement-assistant` (на один уровень выше, чтобы не смешивать Node.js с Python-репозиторием) и установите пакеты:
    ```bash
-   npx create-next-app@latest my-copilot-app --yes
+   npx -y create-next-app@latest my-copilot-app --yes
    cd my-copilot-app
    npm install @copilotkit/react-ui @copilotkit/react-core @copilotkit/runtime @ag-ui/client
    ```
-
-2. Создайте маршрут `app/api/copilotkit/[[...slug]]/route.ts` для проксирования запросов на FastAPI (`http://localhost:8000/`):
-   ```typescript
-   import {
-     CopilotRuntime,
-     createCopilotRuntimeHandler,
-   } from "@copilotkit/runtime/v2";
-   import { HttpAgent } from "@ag-ui/client";
-
-   const runtime = new CopilotRuntime({
-     agents: {
-       my_agent: new HttpAgent({ url: "http://localhost:8000/" }),
-     },
-   });
-
-   const handler = createCopilotRuntimeHandler({
-     runtime,
-     basePath: "/api/copilotkit",
-   });
-
-   export const GET = handler;
-   export const POST = handler;
-   export const PATCH = handler;
-   export const DELETE = handler;
+   Примерная итоговая структура расположения проектов:
+   ```text
+   projects/
+   ├── Ai-procurement-assistant/    # Python-бэкенд (этот репозиторий)
+   └── my-copilot-app/              # Фронтенд CopilotKit (создаётся рядом)
+       └── app/
+           ├── api/copilotkit/[[...slug]]/route.ts
+           ├── globals.css
+           ├── layout.tsx
+           └── page.tsx
    ```
 
-3. Замените содержимое `app/layout.tsx`, обернув приложение в провайдер `<CopilotKit>`:
-   ```tsx
-   "use client";
+2. Откройте созданную папку `.../projects/my-copilot-app` (например, `C:\Users\<User>\PycharmProjects\my-copilot-app` или `~/projects/my-copilot-app`) как отдельный проект в редакторе (`File -> Open...`), чтобы в дереве файлов сразу видеть `app/layout.tsx` и `app/page.tsx`.
 
-   import { CopilotKit } from "@copilotkit/react-core/v2";
-   import "@copilotkit/react-core/v2/styles.css";
-   import "./globals.css";
+3. Создайте внутри `app/` путь и файл `app/api/copilotkit/[[...slug]]/route.ts` (обратите внимание на **двойные** квадратные скобки и отсутствие лишней вложенной папки `app/app/`) и добавьте прокси-роут на `http://localhost:8000/`.
 
-   export default function RootLayout({
-     children,
-   }: {
-     children: React.ReactNode;
-   }) {
-     return (
-       <html lang="ru">
-         <body>
-           <CopilotKit
-             runtimeUrl="/api/copilotkit"
-             agent="my_agent"
-             useSingleEndpoint={false}
-           >
-             {children}
-           </CopilotKit>
-         </body>
-       </html>
-     );
-   }
-   ```
+4. Обновите файлы `app/layout.tsx`, `app/page.tsx` и `app/globals.css` (подключение `<CopilotKit>`, `<CopilotChat />` и отступов таблиц).
 
-4. Замените содержимое `app/page.tsx`, разместив компонент `<CopilotChat />`:
-   ```tsx
-   "use client";
-
-   import { CopilotChat } from "@copilotkit/react-ui";
-   import "@copilotkit/react-ui/styles.css";
-
-   export default function Home() {
-     return (
-       <main className="h-screen w-screen flex items-center justify-center p-4">
-         <div className="w-full max-w-3xl h-full border rounded-lg overflow-hidden shadow">
-           <CopilotChat
-             labels={{
-               title: "АвтоСнаб — ИИ-ассистент закупок (HoReCa)",
-               initial:
-                 "Здравствуйте! Помогу сформировать список закупок. Что добавить?",
-             }}
-           />
-         </div>
-       </main>
-     );
-   }
-   ```
-
-5. Добавьте в конец `app/globals.css` стили для отступов ячеек таблицы и прокрутки окна чата:
-   ```css
-   table th,
-   table td {
-     padding: 6px 14px;
-     text-align: left;
-   }
-
-   main > div > div {
-     height: 100%;
-   }
-   ```
-
-6. Запустите фронтенд:
+5. Запустите интерфейс в терминале папки `my-copilot-app`:
    ```bash
    npm run dev
    ```
-После запуска чат доступен в браузере по адресу `http://localhost:3000`.
+   Откройте в браузере адрес из вывода терминала (по умолчанию `http://localhost:3000`; если порт `3000` уже занят, Next.js автоматически поднимет сервер на `http://localhost:3001` или другом свободном порту).
+
+
 
 
 
