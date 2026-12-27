@@ -35,3 +35,6 @@ dev = [
 
 [tool.isort]
 profile='black'
+
+[tool.poetry]
+package-mode = false
