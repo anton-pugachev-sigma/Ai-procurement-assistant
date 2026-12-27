@@ -1,0 +1,36 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\└фьшэшёЄЁрЄюЁ\PycharmProjects\Ai-procurement-assistant
+configfile: pyproject.toml
+plugins: anyio-4.16.0, logfire-sdk-6.3.0, platformdirs-4.14.9, cov-7.1.0
+collected 27 items
+
+tests\integration\test_api.py .                                          [  3%]
+tests\unit\test_agent_agent.py ...                                       [ 14%]
+tests\unit\test_agent_tools.py ..........                                [ 51%]
+tests\unit\test_domain_product.py ...                                    [ 62%]
+tests\unit\test_domain_purchase.py ........                              [ 92%]
+tests\unit\test_services_catalog.py ..                                   [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.0-final-0 _______________
+
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+src\__init__.py                0      0   100%
+src\agent\__init__.py          0      0   100%
+src\agent\agent.py            16      1    94%   24
+src\agent\deps.py              7      0   100%
+src\agent\prompts.py           1      0   100%
+src\agent\tools.py            40      0   100%
+src\api\__init__.py            0      0   100%
+src\api\main.py               22      0   100%
+src\domain\__init__.py         0      0   100%
+src\domain\exceptions.py       6      0   100%
+src\domain\product.py         35      1    97%   57
+src\services\__init__.py       0      0   100%
+src\services\catalog.py       22      1    95%   44
+src\services\purchase.py      67      3    96%   28, 87, 117
+--------------------------------------------------------
+TOTAL                        216      6    97%
+============================= 27 passed in 2.96s ==============================
