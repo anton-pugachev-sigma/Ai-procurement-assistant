@@ -10,7 +10,7 @@
 | Phase 01: Domain & Business Logic    | Done        | `feat/phase-01-domain-services`      | 2026-12-24 | 2026-12-25 | `exceptions`, `Product`, `Catalog`, `Purchase`, unit tests   | None     |
 | Phase 02: Pydantic AI Agent & Tools  | Done        | `feat/phase-02-pydantic-ai`          | 2026-12-25 | 2026-12-26 | `AgentDeps`, `tools`, `prompts`, `product_agent`, unit tests | None     |
 | Phase 03: AG-UI & CopilotKit UI      | Done        | `feat/phase-03-ag-ui-and-copilot-ui` | 2026-12-27 | 2026-12-27 | FastAPI `AGUIAdapter`, `tests/integration/test_api.py`, UI   | None     |
-| Phase 04: Verification & README      | Not started | —                                    | —          | —          | —                                                            | —        |
+| Phase 04: Verification & README      | Done        | `develop` → `main`                   | 2026-12-27 | 2026-12-27 | `README.md`, `coverage.txt` (97%), screencast, `main` merged | None     |
 
 ## Журнал событий (Append-Only)
 
@@ -68,3 +68,14 @@
   - Поднят стандартный фронтенд CopilotKit (`Next.js`) и выполнена сквозная проверка сценариев в браузере.
 - **Verification:** Успешный прогон `black .`, `isort .`, `mypy .`, `flake8` и `pytest`, а также ручная E2E-проверка в браузере.
 - **Next action:** Зафиксировать изменения ветки `feat/phase-03-ag-ui-and-copilot-ui` в Git, влить в `develop` и перейти к `Phase 04` (финальный `README.md` и скринкаст).
+
+
+### 2026-12-27 — Phase 04: Финальная верификация, скринкаст и README.md
+- **Status:** `Not started` → `Done`
+- **Branch:** `develop` → `main`
+- **Authorized scope:** Оформление итогового `README.md`, генерация `coverage.txt`, запись демонстрационного скринкаста, финальный прогон тестов и линтеров, слияние в `main`.
+- **Changes:**
+  - Оформлен финальный `README.md` с архитектурой, инструкцией запуска FastAPI и стандартного UI CopilotKit, примером использования и отметкой по затраченному времени.
+  - Сформирован отчёт о покрытии тестами `coverage.txt` (97%) и записан демонстрационный скринкаст работы ассистента в браузере и прогона тестов.
+- **Verification:** Все проверки (`pytest --cov=src`, `mypy .`, `flake8 .`, `black --check .`, `isort --check .`) пройдены успешно.
+- **Next action:** Сдача ссылки на репозиторий и видео-демонстрацию.
