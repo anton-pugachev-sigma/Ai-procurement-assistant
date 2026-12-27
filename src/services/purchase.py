@@ -121,7 +121,5 @@ class Purchase:
             raise InvalidQuantityError(f"Некорректное количество: {quantity}") from exc
 
         if parsed_quantity <= Decimal("0"):
-            raise InvalidQuantityError(
-                f"Количество должно быть больше нуля: {quantity}"
-            )
+            raise InvalidQuantityError("Количество должно быть положительным!")
         return parsed_quantity

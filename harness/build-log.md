@@ -4,13 +4,13 @@
 
 ## Сводная таблица фаз
 
-| Phase                                | Status      | Branch                          | Started    | Completed  | Evidence                                                   | Blockers |
-|:-------------------------------------|:------------|:--------------------------------|:-----------|:-----------|:-----------------------------------------------------------|:---------|
-| Phase 00: Foundation & Harness Setup | Done        | `set_rules_ai`                  | 2026-12-23 | 2026-12-23 | Poetry env, `pytest`, linters configured                   | None     |
-| Phase 01: Domain & Business Logic    | Done        | `feat/phase-01-domain-services` | 2026-12-24 | 2026-12-25 | `exceptions`, `Product`, `Catalog`, `Purchase`, unit tests | None     |
-| Phase 02: Pydantic AI Agent & Tools  | Not started | —                               | —          | —          | —                                                          | —        |
-| Phase 03: AG-UI & CopilotKit UI      | Not started | —                               | —          | —          | —                                                          | —        |
-| Phase 04: Verification & README      | Not started | —                               | —          | —          | —                                                          | —        |
+| Phase                                | Status      | Branch                          | Started    | Completed  | Evidence                                                     | Blockers |
+|:-------------------------------------|:------------|:--------------------------------|:-----------|:-----------|:-------------------------------------------------------------|:---------|
+| Phase 00: Foundation & Harness Setup | Done        | `set_rules_ai`                  | 2026-12-23 | 2026-12-23 | Poetry env, `pytest`, linters configured                     | None     |
+| Phase 01: Domain & Business Logic    | Done        | `feat/phase-01-domain-services` | 2026-12-24 | 2026-12-25 | `exceptions`, `Product`, `Catalog`, `Purchase`, unit tests   | None     |
+| Phase 02: Pydantic AI Agent & Tools  | Done        | `feat/phase-02-pydantic-ai`     | 2026-12-25 | 2026-12-26 | `AgentDeps`, `tools`, `prompts`, `product_agent`, unit tests | None     |
+| Phase 03: AG-UI & CopilotKit UI      | Not started | —                               | —          | —          | —                                                            | —        |
+| Phase 04: Verification & README      | Not started | —                               | —          | —          | —                                                            | —        |
 
 ## Журнал событий (Append-Only)
 
@@ -33,3 +33,25 @@
   - Реализован in-memory сервис `Purchase` с методами `show_items`, `add_item`, `update_item`, `delete_item`, `parse_quantity`, `recalculate_total` и покрытием тестами разработчика (≥50%).
 - **Verification:** Прогон `poetry run pytest` и проверок качества кода (`flake8`, `black`, `isort`, `mypy`) перед закрытием ветки.
 - **Next action:** Зафиксировать изменения в Git и перейти к `Phase 02` (Pydantic AI Agent & Tools).
+
+
+### 2026-12-25 — Phase 02: Старт разработки Pydantic AI Agent & Tools
+- **Status:** `Not started` → `In progress`
+- **Branch:** `feat/phase-02-pydantic-ai`
+- **Authorized scope:** Проектирование и реализация `src/agent/` (`AgentDeps`, системный промпт, 5 серверных `@agent.tool` поверх `Catalog` и `Purchase`) и офлайн-тестов с `FunctionModel` / `TestModel`.
+- **Changes:** Создан план фазы `harness/build/phase-02-pydantic-ai.md` и зафиксирована ветка `feat/phase-02-pydantic-ai`.
+- **Verification:** Ожидается реализация модуля `src/agent/` по TDD и прогон `pytest`, `flake8`, `black`, `isort`, `mypy`.
+- **Next action:** Согласовать структуру `src/agent/`, разобрать механику `Pydantic AI` и написать первый Red-тест на инструменты агента.
+
+
+### 2026-12-26 — Phase 02: Завершение Pydantic AI Agent & Tools
+- **Status:** `In progress` → `Done`
+- **Branch:** `feat/phase-02-pydantic-ai`
+- **Authorized scope:** Завершение `src/agent/` (`deps.py`, `tools.py`, `prompts.py`, `agent.py`) и покрытие юнит-тестами (`tests/unit/test_agent_tools.py`, `tests/unit/test_agent.py`).
+- **Changes:**
+  - Реализован контейнер зависимостей `AgentDeps` (`Catalog` + изолированный `Purchase`).
+  - Реализованы и покрыты тестами 5 серверных инструментов (`ai_get_by_name`, `ai_show_items`, `ai_add_item`, `ai_update_item`, `ai_delete_item`) с перехватом доменных исключений и сериализацией `Decimal`.
+  - Утверждён `SYSTEM_PROMPT` с запретом самостоятельных расчётов/валидации на стороне LLM, частичным выполнением запросов и компактной 3-колоночной таблицей (`Товар | Количество | Сумма`).
+  - Собрана конфигурация `product_agent` с моделью по умолчанию `google-gla:gemini-3.1-flash-lite` и покрыта офлайн-тестами (`TestModel`, `FunctionModel`, изоляция двух сессий).
+- **Verification:** Прогон `poetry run pytest` и проверок качества кода (`flake8`, `black`, `isort`, `mypy`) перед переходом к веб-слою.
+- **Next action:** Зафиксировать изменения ветки `feat/phase-02-pydantic-ai` в Git и перейти к `Phase 03` (FastAPI + `AGUIAdapter` и интеграция с CopilotKit).
