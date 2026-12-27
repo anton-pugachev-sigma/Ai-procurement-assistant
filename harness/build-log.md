@@ -4,13 +4,13 @@
 
 ## Сводная таблица фаз
 
-| Phase                                | Status      | Branch                          | Started    | Completed  | Evidence                                                     | Blockers |
-|:-------------------------------------|:------------|:--------------------------------|:-----------|:-----------|:-------------------------------------------------------------|:---------|
-| Phase 00: Foundation & Harness Setup | Done        | `set_rules_ai`                  | 2026-12-23 | 2026-12-23 | Poetry env, `pytest`, linters configured                     | None     |
-| Phase 01: Domain & Business Logic    | Done        | `feat/phase-01-domain-services` | 2026-12-24 | 2026-12-25 | `exceptions`, `Product`, `Catalog`, `Purchase`, unit tests   | None     |
-| Phase 02: Pydantic AI Agent & Tools  | Done        | `feat/phase-02-pydantic-ai`     | 2026-12-25 | 2026-12-26 | `AgentDeps`, `tools`, `prompts`, `product_agent`, unit tests | None     |
-| Phase 03: AG-UI & CopilotKit UI      | Not started | —                               | —          | —          | —                                                            | —        |
-| Phase 04: Verification & README      | Not started | —                               | —          | —          | —                                                            | —        |
+| Phase                                | Status      | Branch                               | Started    | Completed  | Evidence                                                     | Blockers |
+|:-------------------------------------|:------------|:-------------------------------------|:-----------|:-----------|:-------------------------------------------------------------|:---------|
+| Phase 00: Foundation & Harness Setup | Done        | `set_rules_ai`                       | 2026-12-23 | 2026-12-23 | Poetry env, `pytest`, linters configured                     | None     |
+| Phase 01: Domain & Business Logic    | Done        | `feat/phase-01-domain-services`      | 2026-12-24 | 2026-12-25 | `exceptions`, `Product`, `Catalog`, `Purchase`, unit tests   | None     |
+| Phase 02: Pydantic AI Agent & Tools  | Done        | `feat/phase-02-pydantic-ai`          | 2026-12-25 | 2026-12-26 | `AgentDeps`, `tools`, `prompts`, `product_agent`, unit tests | None     |
+| Phase 03: AG-UI & CopilotKit UI      | Done        | `feat/phase-03-ag-ui-and-copilot-ui` | 2026-12-27 | 2026-12-27 | FastAPI `AGUIAdapter`, `tests/integration/test_api.py`, UI   | None     |
+| Phase 04: Verification & README      | Not started | —                                    | —          | —          | —                                                            | —        |
 
 ## Журнал событий (Append-Only)
 
@@ -55,3 +55,16 @@
   - Собрана конфигурация `product_agent` с моделью по умолчанию `google-gla:gemini-3.1-flash-lite` и покрыта офлайн-тестами (`TestModel`, `FunctionModel`, изоляция двух сессий).
 - **Verification:** Прогон `poetry run pytest` и проверок качества кода (`flake8`, `black`, `isort`, `mypy`) перед переходом к веб-слою.
 - **Next action:** Зафиксировать изменения ветки `feat/phase-02-pydantic-ai` в Git и перейти к `Phase 03` (FastAPI + `AGUIAdapter` и интеграция с CopilotKit).
+
+
+### 2026-12-27 — Phase 03: Веб-адаптер FastAPI (AG-UI) и интеграция с CopilotKit UI
+- **Status:** `In progress` → `Done`
+- **Branch:** `feat/phase-03-ag-ui-and-copilot-ui`
+- **Authorized scope:** Реализация `src/api/main.py` (`POST /` через `AGUIAdapter.dispatch_request`, `GET /health`, изоляция сессий по `threadId` в RAM, CORS), интеграционный тест `tests/integration/test_api.py` и проверка в стандартном чате CopilotKit.
+- **Changes:**
+  - Реализовано FastAPI-приложение `src/api/main.py` с маршрутами `GET /health` и `POST /` поверх `AGUIAdapter`.
+  - Реализовано хранение изолированных сессий `AgentDeps` в оперативной памяти по `threadId` без БД.
+  - Написан и пройден интеграционный тест `tests/integration/test_api.py` через `TestClient` и `TestModel`.
+  - Поднят стандартный фронтенд CopilotKit (`Next.js`) и выполнена сквозная проверка сценариев в браузере.
+- **Verification:** Успешный прогон `black .`, `isort .`, `mypy .`, `flake8` и `pytest`, а также ручная E2E-проверка в браузере.
+- **Next action:** Зафиксировать изменения ветки `feat/phase-03-ag-ui-and-copilot-ui` в Git, влить в `develop` и перейти к `Phase 04` (финальный `README.md` и скринкаст).
