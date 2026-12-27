@@ -31,7 +31,7 @@ poetry install
 #### Создайте файл `.env` в корне проекта (по образцу `.env.example`) и заполните необходимые переменные:
 ```env
 GOOGLE_API_KEY=your_google_api_key_here
-LLM_MODEL=google-gla:gemini-3.1-flash-lite
+LLM_MODEL=google:gemini-3.1-flash-lite
 ```
 
 > **Примечание:** при запуске с территории РФ для доступа к `https://googleapis.com` требуется активный VPN или настроенный `HTTPS_PROXY`. База данных не используется — сессии хранятся в оперативной памяти с изоляцией по `threadId`.
