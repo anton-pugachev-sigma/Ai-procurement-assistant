@@ -1,57 +1,172 @@
-# Название проекта
+# AI Procurement Assistant («АвтоСнаб»)
 
 ## Описание
-Краткое описание проекта (1–2 предложения): какую задачу решает приложение и для кого оно предназначено.
-
-<!-- Если в проекте есть веб-интерфейс или графики, раскомментируй строку ниже и добавь скриншот: -->
-<!-- ![Интерфейс приложения](docs/screenshot.png) -->
+B2B ИИ-ассистент отдела закупок для сегмента **HoReCa**, помогающий формировать и редактировать список закупок на естественном языке строго по закрытому стартовому каталогу поставщика. Все проверки данных и денежные расчёты выполняются на стороне Python (`Decimal`), а языковая модель взаимодействует с бизнес-логикой исключительно через серверные инструменты.
 
 ## Стек технологий
 - **Язык и конфигурация:** Python 3.13, Poetry, python-dotenv
-- **База данных / Внешние API:** *(указать стек, например: MySQL, PyMySQL или httpx)*
-- **Интерфейс:** *(указать стек, например: Streamlit / FastAPI / CLI)*
-- **Тестирование и качество кода:** Pytest, pytest-cov, black, isort, flake8, mypy
+- **ИИ-фреймворк и внешние API:** Pydantic AI (`google-gla:gemini-3.1-flash-lite`), Google Gemini API
+- **Интерфейс:** FastAPI, Uvicorn, `AGUIAdapter` (протокол AG-UI для стандартного чата CopilotKit)
+- **Тестирование и качество кода:** Pytest, pytest-cov (покрытие 97%), black, isort, flake8, mypy
 
 ## Установка
 #### Клонируйте репозиторий:
-   ```bash
-   git clone https://github.com<имя-репозитория>.git
-   cd <имя-репозитория>
-   ```
+```bash
+git clone https://github.com/anton-pugachev-sigma/Ai-procurement-assistant
+cd Ai-procurement-assistant
+```
 #### Установите poetry:
 * **Вариант 1 (быстрый):**
 ```bash
 pip install poetry
 ```
-* **Вариант 2 (рекомендуемый):** установите изолированно по [инструкции с официального сайта](https://python-poetry.org). 
+* **Вариант 2 (рекомендуемый):** установите изолированно по [инструкции с официального сайта](https://python-poetry.org).
+
 #### Установите зависимости проекта:
-   ```bash
-   poetry install
-   ```
+```bash
+poetry install
+```
 
 ## Настройка окружения и инфраструктуры
 #### Создайте файл `.env` в корне проекта (по образцу `.env.example`) и заполните необходимые переменные:
-   ```env
-   KEY_NAME=your_value
-   ```
-#### (Опционально, если используется БД)* Выполните SQL-скрипт для создания базы данных и таблиц:
-   ```sql
-   CREATE DATABASE IF NOT EXISTS db_name;
-   USE db_name;
-   -- CREATE TABLE ...
-   ```
+```env
+GOOGLE_API_KEY=your_google_api_key_here
+LLM_MODEL=google-gla:gemini-3.1-flash-lite
+```
+
+> **Примечание:** при запуске с территории РФ для доступа к `https://googleapis.com` требуется активный VPN или настроенный `HTTPS_PROXY`. База данных не используется — сессии хранятся в оперативной памяти с изоляцией по `threadId`.
 
 ## Запуск приложения
+#### 1. Запуск FastAPI-сервера (AG-UI Backend):
 ```bash
-poetry run <команда_запуска_приложения>
+poetry run uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 ```
+Проверка работоспособности сервера: `GET http://localhost:8000/health` → `{"status": "ok"}`.
+
+## Запуск приложения
+#### 1. Запуск FastAPI-сервера (AG-UI Backend):
+```bash
+poetry run uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+```
+Проверка работоспособности сервера: `GET http://localhost:8000/health` → `{"status": "ok"}`.
+
+#### 2. Подключение стандартного чата CopilotKit (Frontend):
+В отдельном клиентском приложении Next.js из официального [Pydantic AI + CopilotKit Quickstart](https://copilotkit.ai):
+
+1. Создайте приложение рядом с папкой бэкенда и установите пакеты CopilotKit:
+   ```bash
+   npx create-next-app@latest my-copilot-app --yes
+   cd my-copilot-app
+   npm install @copilotkit/react-ui @copilotkit/react-core @copilotkit/runtime @ag-ui/client
+   ```
+
+2. Создайте маршрут `app/api/copilotkit/[[...slug]]/route.ts` для проксирования запросов на FastAPI (`http://localhost:8000/`):
+   ```typescript
+   import {
+     CopilotRuntime,
+     createCopilotRuntimeHandler,
+   } from "@copilotkit/runtime/v2";
+   import { HttpAgent } from "@ag-ui/client";
+
+   const runtime = new CopilotRuntime({
+     agents: {
+       my_agent: new HttpAgent({ url: "http://localhost:8000/" }),
+     },
+   });
+
+   const handler = createCopilotRuntimeHandler({
+     runtime,
+     basePath: "/api/copilotkit",
+   });
+
+   export const GET = handler;
+   export const POST = handler;
+   export const PATCH = handler;
+   export const DELETE = handler;
+   ```
+
+3. Замените содержимое `app/layout.tsx`, обернув приложение в провайдер `<CopilotKit>`:
+   ```tsx
+   "use client";
+
+   import { CopilotKit } from "@copilotkit/react-core/v2";
+   import "@copilotkit/react-core/v2/styles.css";
+   import "./globals.css";
+
+   export default function RootLayout({
+     children,
+   }: {
+     children: React.ReactNode;
+   }) {
+     return (
+       <html lang="ru">
+         <body>
+           <CopilotKit
+             runtimeUrl="/api/copilotkit"
+             agent="my_agent"
+             useSingleEndpoint={false}
+           >
+             {children}
+           </CopilotKit>
+         </body>
+       </html>
+     );
+   }
+   ```
+
+4. Замените содержимое `app/page.tsx`, разместив компонент `<CopilotChat />`:
+   ```tsx
+   "use client";
+
+   import { CopilotChat } from "@copilotkit/react-ui";
+   import "@copilotkit/react-ui/styles.css";
+
+   export default function Home() {
+     return (
+       <main className="h-screen w-screen flex items-center justify-center p-4">
+         <div className="w-full max-w-3xl h-full border rounded-lg overflow-hidden shadow">
+           <CopilotChat
+             labels={{
+               title: "АвтоСнаб — ИИ-ассистент закупок (HoReCa)",
+               initial:
+                 "Здравствуйте! Помогу сформировать список закупок. Что добавить?",
+             }}
+           />
+         </div>
+       </main>
+     );
+   }
+   ```
+
+5. Добавьте в конец `app/globals.css` стили для отступов ячеек таблицы и прокрутки окна чата:
+   ```css
+   table th,
+   table td {
+     padding: 6px 14px;
+     text-align: left;
+   }
+
+   main > div > div {
+     height: 100%;
+   }
+   ```
+
+6. Запустите фронтенд:
+   ```bash
+   npm run dev
+   ```
+После запуска чат доступен в браузере по адресу `http://localhost:3000`.
+
+
+
 
 ## Тестирование и качество кода
 - **Запуск тестов и генерация отчёта о покрытии:**
   ```bash
   poetry run pytest --cov=src --cov-report=term-missing
   ```
-  Актуальные результаты покрытия кода доступны в файле: [Отчёт о покрытии тестами](coverage.txt)
+  Актуальные результаты покрытия кода (97%) доступны в файле: [Отчёт о покрытии тестами](coverage.txt)
+
 
 - **Запуск форматеров:**
   ```bash
@@ -66,19 +181,35 @@ poetry run <команда_запуска_приложения>
   ```
 
 ## Документация
+
 ### Структура пакета `src`
 
-| Модуль | Назначение |
-|:-------|:-----------|
-| **``** |            |
-| **``** |            |
-| **``** |            |
-| **``** |            |
+| Модуль              | Назначение                                                                                                                                                                                                                                                |
+|:--------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **`src/domain/`**   | Доменная модель товара (`Product`) с валидацией цены через `Decimal` и иерархия пользовательских исключений (`ProcurementError`, `ProductNotFoundError`, `ItemNotInPurchaseListError`, `InvalidQuantityError`, `InvalidPriceError`, `UnitMismatchError`). |
+| **`src/services/`** | Бизнес-логика: закрытый стартовый каталог поставщика (`Catalog`, 5 позиций HoReCa) и сервис управления списком закупок (`Purchase`) с парсингом количества и пересчётом итогов в `Decimal`.                                                               |
+| **`src/agent/`**    | Контейнер зависимостей `AgentDeps`, системный промпт `SYSTEM_PROMPT`, 5 серверных `@agent.tool` (`ai_get_by_name`, `ai_show_items`, `ai_add_item`, `ai_update_item`, `ai_delete_item`) и конфигурация `product_agent`.                                    |
+| **`src/api/`**      | Веб-приложение FastAPI (`main.py`) с маршрутами `GET /health` и `POST /` на базе `AGUIAdapter` и изоляцией сессий по `threadId` в оперативной памяти.                                                                                                     |
 
 ### Примеры использования
 ```python
-# Минимальный рабочий пример вызова основных функций или классов
+from src.agent.agent import product_agent
+from src.agent.deps import AgentDeps
+
+deps = AgentDeps()
+response = product_agent.run_sync(
+    "Добавь 5 кг картофеля и 2 л молока",
+    deps=deps,
+)
+print(response.output)
 ```
+
+## Затраченное время
+- **Основная логика и бэкенд (доменная модель, сервисы на `Decimal`, инструменты агента, системный промпт, юнит- и интеграционные тесты):** ~6 часов.
+- **Доработка и отладка интеграции (подключение `AGUIAdapter` и стандартного UI CopilotKit, подготовка демо-сценариев и скринкаста):** дополнительное время сверх базового слота на освоение нового стека интеграции по документации (~3-4 часа).
+
 ## Глоссарий
-- **БД** — база данных.
+- **AG-UI** — открытый протокол взаимодействия между пользовательским интерфейсом (CopilotKit) и бэкендом ИИ-агента.
+- **HoReCa** — сегмент индустрии гостеприимства и общественного питания (отели, рестораны, кафе).
+- **LLM** — большая языковая модель (*Large Language Model*).
 - **MVP** — минимально жизнеспособный продукт.
