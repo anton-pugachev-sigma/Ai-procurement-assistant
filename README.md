@@ -5,7 +5,7 @@ B2B ИИ-ассистент отдела закупок для сегмента 
 
 ## Стек технологий
 - **Язык и конфигурация:** Python 3.13, Poetry, python-dotenv
-- **ИИ-фреймворк и внешние API:** Pydantic AI (`google-gla:gemini-3.1-flash-lite`), Google Gemini API
+- **ИИ-фреймворк и внешние API:** Pydantic AI (`google:gemini-3.1-flash-lite`), Google Gemini API
 - **Интерфейс:** FastAPI, Uvicorn, `AGUIAdapter` (протокол AG-UI для стандартного чата CopilotKit)
 - **Тестирование и качество кода:** Pytest, pytest-cov (покрытие 97%), black, isort, flake8, mypy
 
